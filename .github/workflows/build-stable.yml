@@ -36,8 +36,8 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}-${{ inputs.version }}
   cancel-in-progress: true
 env:
-  GO_VERSION: '1.26.10'
-  GO_VERSION_DARWIN: '1.26.10'
+  GO_VERSION: '1.26.11'
+  GO_VERSION_DARWIN: '1.26.11'
 jobs:
   resolve_source:
     name: Resolve sing-box source
