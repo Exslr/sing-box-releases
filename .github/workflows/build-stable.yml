@@ -267,11 +267,19 @@ jobs:
         run: |
           set -xeuo pipefail
           cd ~/cronet-go
+          args=(--target=linux/${{ matrix.goarch }})
           if [[ "${{ matrix.variant }}" == "musl" ]]; then
-            go run ./cmd/build-naive --target=linux/${{ matrix.goarch }} --libc=musl download-toolchain
-          else
-            go run ./cmd/build-naive --target=linux/${{ matrix.goarch }} download-toolchain
+            args+=(--libc=musl)
           fi
+          for attempt in 1 2 3 4 5; do
+            if go run ./cmd/build-naive "${args[@]}" download-toolchain; then
+              exit 0
+            fi
+            if [[ "$attempt" -eq 5 ]]; then
+              exit 1
+            fi
+            sleep $((attempt * 15))
+          done
       - name: Set Chromium toolchain environment
         if: matrix.variant == 'glibc' || matrix.variant == 'musl'
         shell: bash
